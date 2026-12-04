@@ -1,6 +1,4 @@
-# Mystic1412, eggrovc are the project collaborators. 
-# Nichole Lin, Victor Cheng
-
+# Mystic1412 (Nichole Lin), eggrovc (Victor Cheng) are the project collaborators. 
 
 # Nichole Lin: 
   - Did the GELU vs Tanh activation function implementation, testing, reporting. 
