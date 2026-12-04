@@ -26,6 +26,8 @@ def get_activation(activation: str):
         return torch.nn.Softplus()
     elif activation == "sigmoid":
         return torch.nn.Sigmoid()
+    elif activation == "gelu":
+        return nn.GELU()
     else:
         raise NotImplementedError("unknown activation function: {}".format(activation))
 
@@ -115,7 +117,6 @@ def make_one_layer_network(h=10, seed=0, activation='tanh', sigma_w=1.9):
     nn.init.xavier_normal_(network[2].weight)
     return network
 
-
 def load_architecture(arch_id: str, dataset_name: str) -> nn.Module:
     #  ======   fully-connected networks =======
     if arch_id == 'fc-relu':
@@ -128,6 +129,8 @@ def load_architecture(arch_id: str, dataset_name: str) -> nn.Module:
         return fully_connected_net(dataset_name, [200, 200], 'hardtanh', bias=True)
     elif arch_id == 'fc-softplus':
         return fully_connected_net(dataset_name, [200, 200], 'softplus', bias=True)
+    elif arch_id == 'fc-gelu':
+        return fully_connected_net(dataset_name, [200, 200], 'gelu', bias=True)
 
     #  ======   convolutional networks =======
     elif arch_id == 'cnn-relu':
