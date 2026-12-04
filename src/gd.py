@@ -2,6 +2,7 @@ from os import makedirs
 
 import torch
 from torch.nn.utils import parameters_to_vector
+import time
 
 import argparse
 
@@ -37,6 +38,8 @@ def main(dataset: str, arch_id: str, loss: str, opt: str, lr: float, max_steps: 
     iterates = torch.zeros(max_steps // iterate_freq if iterate_freq > 0 else 0, len(projectors))
     eigs = torch.zeros(max_steps // eig_freq if eig_freq >= 0 else 0, neigs)
 
+    start_time = time.perf_counter()
+
     for step in range(0, max_steps):
         train_loss[step], train_acc[step] = compute_losses(network, [loss_fn, acc_fn], train_dataset,
                                                            physical_batch_size)
@@ -61,10 +64,23 @@ def main(dataset: str, arch_id: str, loss: str, opt: str, lr: float, max_steps: 
             break
 
         optimizer.zero_grad()
+
         for (X, y) in iterate_dataset(train_dataset, physical_batch_size):
             loss = loss_fn(network(X.cuda()), y.cuda()) / len(train_dataset)
             loss.backward()
+
+        # L2 regularization once per full gradient update
+        l2_lambda = 0
+        # l2_lambda = 0.01
+        # l2_lambda = 0.001
+        l2_penalty = 0.5 * l2_lambda * sum(p.square().sum() for p in network.parameters())
+        l2_penalty.backward()
+
         optimizer.step()
+
+    torch.cuda.synchronize()
+    elapsed = time.perf_counter() - start_time
+    print(f"Training time: {elapsed:.2f} seconds ({elapsed / 60:.2f} minutes)")
 
     save_files_final(directory,
                      [("eigs", eigs[:(step + 1) // eig_freq]), ("iterates", iterates[:(step + 1) // iterate_freq]),
